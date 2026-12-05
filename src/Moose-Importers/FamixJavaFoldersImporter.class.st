@@ -78,6 +78,7 @@ FamixJavaFoldersImporter class >> importFolders: aCollection [
 
 { #category : 'settings' }
 FamixJavaFoldersImporter class >> importSettingsOn: aBuilder [
+	"The #moose group is declared in #mooseSettingsOn:"
 
 	<systemsettings>
 	(aBuilder setting: #verveineJJarPath)
@@ -87,6 +88,18 @@ FamixJavaFoldersImporter class >> importSettingsOn: aBuilder [
 		label: 'VerveineJ jar path for FamixJavaFolderImporter';
 		description: 'If you wish to use your own version of verveineJ through FamixJavaFolderImporter you can specify your own path to it..';
 		target: self
+]
+
+{ #category : 'settings' }
+FamixJavaFoldersImporter class >> mooseSettingsOn: aBuilder [
+	"The Moose group of the settings,.
+	Declared here, in Famix, because every project using it (MooseIDE, Moose) loads Famix.
+	That way it is not declared several time and every project can use it"
+
+	<systemsettings>
+	(aBuilder group: #moose)
+		label: 'Moose';
+		description: 'Moose settings'
 ]
 
 { #category : 'class initialization' }
