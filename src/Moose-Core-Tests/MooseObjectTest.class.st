@@ -53,7 +53,10 @@ MooseObjectTest >> testAllPrinting [
 	self withConcreteSubclasses
 		do: [ :cls | 
 			entity := cls new.
-			self assert: (String streamContents: [ :s | entity printOn: s ]) equals: entity printString ]
+			self
+				assert: (String streamContents: [ :s | entity printOn: s ])
+				equals: entity printString
+		]
 ]
 
 { #category : 'tests' }
@@ -93,7 +96,9 @@ MooseObjectTest >> testGroupFor [
 { #category : 'tests' }
 MooseObjectTest >> testId [
 	self actualClass setMooseID: SmallInteger maxVal - 2.
-	self should: [ 10 timesRepeat: [ self actualClass freshID ] ] raise: Notification
+	self
+		should: [ 10 timesRepeat: [ self actualClass freshID ] ]
+		raise: Notification
 ]
 
 { #category : 'tests' }

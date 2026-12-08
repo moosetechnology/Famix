@@ -274,7 +274,8 @@ FamixPackageNavigationChefTest >> testStaticProviderClassesInto [
 
 { #category : 'tests - static dependencies' }
 FamixPackageNavigationChefTest >> testStaticProviderPackages [
-	" distinction between static and other associations is no more done. This test is henceforth expected to fail."
+	"distinction between static and other associations is not done anymore.
+	 This test is henceforth expected to fail."
 
 	<expectedFailure>
 	self assertCollection: (self p8FullReferencer queryAllOutgoing containersOfType: FamixTPackage) hasSameElements: {
