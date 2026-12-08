@@ -19,13 +19,11 @@ MooseObjectTest >> actualClass [
 MooseObjectTest >> testAllMooseDisplayOn [
 
 	| t ins |
-	self withConcreteSubclasses do: [ :cls | 
-		ins := cls new.
-		self shouldnt: [ t := ins displayString ] raise: Error.
-		self assert: t isByteString.
-		self
-			assert: (String streamContents: [ :s | ins displayStringOn: s ])
-			equals: t ]
+	self withConcreteSubclasses do: [ :cls |
+			ins := cls new.
+			t := ins displayString.
+			self assert: t isByteString.
+			self assert: (String streamContents: [ :s | ins displayStringOn: s ]) equals: t ]
 ]
 
 { #category : 'tests' }
@@ -34,7 +32,7 @@ MooseObjectTest >> testAllMooseNameOn [
 	self actualClass allSubclasses
 		do: [ :cls | 
 			ins := cls new.
-			self shouldnt: [ t := ins mooseName ] raise: Error.
+			t := ins mooseName.
 			self assert: (String streamContents: [ :s | ins mooseNameOn: s ]) equals: t ]
 ]
 
@@ -44,7 +42,7 @@ MooseObjectTest >> testAllPrintOn [
 	self withConcreteSubclasses
 		do: [ :cls | 
 			ins := cls new.
-			self shouldnt: [ t := ins printString ] raise: Error.
+			t := ins printString.
 			self assert: t isByteString.
 			self assert: (String streamContents: [ :s | ins printOn: s ]) equals: t ]
 ]
