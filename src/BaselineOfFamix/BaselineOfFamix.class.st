@@ -16,13 +16,9 @@ Class {
 
 { #category : 'baselines' }
 BaselineOfFamix >> baseline: spec [
-	"In P12 the need of this hack got removed and now Metacello is able to give us the URL itself. Once P11 will not be maintained for Moose we can remove this check and the method #packageRepositoryURL we are overriding."
 
 	<baseline>
-	<ignoreNotImplementedSelectors: #( #packageRepositoryURLForSpec: )>
-	repository := SystemVersion current major < 12
-		              ifTrue: [ self packageRepositoryURL ]
-		              ifFalse: [ self packageRepositoryURLForSpec: spec ].
+	self packageRepositoryURLForSpec: spec.
 
 	spec for: #common do: [
 		self dependencies: spec.
@@ -59,8 +55,8 @@ BaselineOfFamix >> dependencies: spec [
 		referenceTestResources: spec;
 		roelTyper: spec;
 		singularizePluralize: spec;
-		talents: spec.
-	self fame: spec
+		talents: spec;
+		fame: spec
 ]
 
 { #category : 'dependencies' }
@@ -72,28 +68,25 @@ BaselineOfFamix >> fame: spec [
 { #category : 'baselines' }
 BaselineOfFamix >> groups: spec [
 
-	^ spec
-		  group: 'Core' with: #( 'Moose-Query' 'BasicTraits' );
-		  group: 'Minimal' with: #( 'Moose-Core' );
-		  group: 'Basic' with: #( 'Famix-BasicInfrastructure' 'Famix-MetamodelGeneration' 'Moose-Core-Generator' );
-		  group: 'TestsResources'
-		  with: #( 'ReferenceTestResources' 'Moose-TestResources-LAN' 'Moose-TestResources-LCOM' 'KGBTestResources' 'PackageBlueprintTestResources' );
-		  group: 'BasicTraits' with: #( 'Famix-Traits' );
-		  group: 'EntitiesJava' with: #( 'Famix-Java-Entities' );
-		  group: 'EntitiesJavaWithFusionner' with: #( 'Famix-Java-Fusionner' );
-		  group: 'ModelJava' with: #( 'Famix-Java-Generator' 'EntitiesJava' );
-		  group: 'EntitiesSmalltalk' with: #( 'Famix-PharoSmalltalk-Entities' );
-		  group: 'ModelSmalltalk' with: #( 'Famix-PharoSmalltalk-Generator' 'EntitiesSmalltalk' );
-		  group: 'Importers' with: #( 'Moose-Importers' 'Moose-SmalltalkImporter' );
-		  group: 'TestModels' with: #( 'Famix-Test1-Entities' 'Famix-Test2-Entities' 'Famix-Test3-Entities' );
-		  group: 'Tests'
-		  with:
-			  #( 'Famix-Tests' 'Moose-Query-Test' 'Moose-Core-Tests' 'Famix-Smalltalk-Utils-Tests' 'Moose-SmalltalkImporter-LAN-Tests'
-			     'Moose-SmalltalkImporter-Core-Tests' 'Moose-SmalltalkImporter-KGB-Tests' 'Famix-Java-Tests' 'Famix-VerveineJ-Tests' 'Famix-PharoSmalltalk-Tests'
-			     'Famix-TestGenerators' 'Famix-MetamodelBuilder-Tests' 'Famix-Test1-Tests' 'Famix-Test2-Tests' 'Famix-Test3-Tests' 'Famix-Test4-Tests'
-			     'Famix-TestComposedSubmetamodel1-Entities' 'Famix-TestComposedSubmetamodel2-Entities' 'Famix-TestComposedMetamodel-Entities'
-			     'Famix-TestComposedMetamodel' 'Famix-TestComposedComposedMetamodel-Entities' 'Famix-TestComposed3Metamodel-Entities'
-			     'Moose-Importers-Tests' )
+	spec
+		group: 'Core' with: #( 'Moose-Query' 'BasicTraits' );
+		group: 'Minimal' with: #( 'Moose-Core' );
+		group: 'Basic' with: #( 'Famix-BasicInfrastructure' 'Famix-MetamodelGeneration' 'Moose-Core-Generator' );
+		group: 'TestsResources' with: #( 'ReferenceTestResources' 'Moose-TestResources-LAN' 'Moose-TestResources-LCOM' 'KGBTestResources' 'PackageBlueprintTestResources' );
+		group: 'BasicTraits' with: #( 'Famix-Traits' );
+		group: 'EntitiesJava' with: #( 'Famix-Java-Entities' );
+		group: 'EntitiesJavaWithFusionner' with: #( 'Famix-Java-Fusionner' );
+		group: 'ModelJava' with: #( 'Famix-Java-Generator' 'EntitiesJava' );
+		group: 'EntitiesSmalltalk' with: #( 'Famix-PharoSmalltalk-Entities' );
+		group: 'ModelSmalltalk' with: #( 'Famix-PharoSmalltalk-Generator' 'EntitiesSmalltalk' );
+		group: 'Importers' with: #( 'Moose-Importers' 'Moose-SmalltalkImporter' );
+		group: 'TestModels' with: #( 'Famix-Test1-Entities' 'Famix-Test2-Entities' 'Famix-Test3-Entities' );
+		group: 'Tests'
+		with:
+			#( 'Famix-Tests' 'Moose-Query-Test' 'Moose-Core-Tests' 'Famix-Smalltalk-Utils-Tests' 'Moose-SmalltalkImporter-LAN-Tests' 'Moose-SmalltalkImporter-Core-Tests' 'Moose-SmalltalkImporter-KGB-Tests'
+			   'Famix-Java-Tests' 'Famix-VerveineJ-Tests' 'Famix-PharoSmalltalk-Tests' 'Famix-TestGenerators' 'Famix-MetamodelBuilder-Tests' 'Famix-Test1-Tests' 'Famix-Test2-Tests' 'Famix-Test3-Tests'
+			   'Famix-Test4-Tests' 'Famix-TestComposedSubmetamodel1-Entities' 'Famix-TestComposedSubmetamodel2-Entities' 'Famix-TestComposedMetamodel-Entities' 'Famix-TestComposedMetamodel'
+			   'Famix-TestComposedComposedMetamodel-Entities' 'Famix-TestComposed3Metamodel-Entities' 'Moose-Importers-Tests' )
 ]
 
 { #category : 'dependencies' }
@@ -105,20 +98,6 @@ BaselineOfFamix >> kgbTestResources: spec [
 { #category : 'dependencies' }
 BaselineOfFamix >> packageBlueprintTestResources: spec [
 	spec baseline: 'PackageBlueprintTestResources' with: [ spec repository: 'github://moosetechnology/PackageBlueprintTestResources:v1.x.x/src' ]
-]
-
-{ #category : 'accessing' }
-BaselineOfFamix >> packageRepositoryURL [
-
-	^ super packageRepositoryURL ifEmpty: [ 
-		  | packageName |
-		  packageName := self class package name.
-		  'tonel://' , (IceRepository registry
-			   detect: [ :repo | 
-			   repo workingCopy packageNames includes: packageName ]
-			   ifFound: [ :repo | 
-			   repo location pathString , '/' , repo subdirectory ]
-			   ifNone: [ '' ]) ]
 ]
 
 { #category : 'baselines' }
@@ -141,10 +120,8 @@ BaselineOfFamix >> packages: spec [
 		package: 'Famix-VerveineJ-Tests' with: [ spec requires: #( 'Moose-Core-Tests' 'Famix-Java-Entities' ) ];
 		package: 'Famix-PharoSmalltalk-Generator' with: [ spec requires: #( 'Basic' ) ];
 		package: 'Famix-PharoSmalltalk-Entities' with: [ spec requires: #( 'Famix-Smalltalk-Utils' 'BasicTraits' ) ];
-		package: 'Famix-PharoSmalltalk-Tests' with: [
-				spec requires:
-						#( 'Famix-PharoSmalltalk-Entities' 'Moose-SmalltalkImporter-Core-Tests' 'PackageBlueprintTestResources' 'Moose-TestResources-LCOM'
-						   'KGBTestResources' ) ];
+		package: 'Famix-PharoSmalltalk-Tests'
+		with: [ spec requires: #( 'Famix-PharoSmalltalk-Entities' 'Moose-SmalltalkImporter-Core-Tests' 'PackageBlueprintTestResources' 'Moose-TestResources-LCOM' 'KGBTestResources' ) ];
 		package: 'Famix-Java-Generator' with: [ spec requires: #( 'Basic' 'Famix-Visitor-Generation' ) ];
 		package: 'Famix-Java-Entities' with: [ spec requires: #( 'BasicTraits' ) ];
 		package: 'Famix-Java-Fusionner' with: [ spec requires: #( 'Famix-Java-Entities' ) ];
@@ -161,9 +138,8 @@ BaselineOfFamix >> packages: spec [
 		package: 'Moose-SmalltalkImporter-LAN-Tests' with: [ spec requires: #( 'Moose-SmalltalkImporter-Core-Tests' 'Moose-TestResources-LAN' ) ];
 		package: 'Moose-SmalltalkImporter-KGB-Tests' with: [ spec requires: #( 'KGBTestResources' 'Moose-SmalltalkImporter-Core-Tests' ) ];
 		package: 'Famix-TestGenerators' with: [ spec requires: #( 'Basic' ) ];
-		package: 'Famix-MetamodelBuilder-Tests' with: [
-				spec requires: #( 'Famix-TestGenerators' 'Famix-MetamodelBuilder-TestsTraitsResources-A' 'Famix-MetamodelBuilder-TestsTraitsResources-B'
-						   'Famix-Test1-Entities' ) ];
+		package: 'Famix-MetamodelBuilder-Tests'
+		with: [ spec requires: #( 'Famix-TestGenerators' 'Famix-MetamodelBuilder-TestsTraitsResources-A' 'Famix-MetamodelBuilder-TestsTraitsResources-B' 'Famix-Test1-Entities' ) ];
 		package: 'Famix-MetamodelBuilder-TestsTraitsResources-A' with: [ spec requires: #( 'Basic' ) ];
 		package: 'Famix-MetamodelBuilder-TestsTraitsResources-B' with: [ spec requires: #( 'Basic' 'Famix-MetamodelBuilder-TestsTraitsResources-A' ) ];
 		package: 'Famix-Test1-Entities' with: [ spec requires: #( 'BasicTraits' ) ];
@@ -175,8 +151,7 @@ BaselineOfFamix >> packages: spec [
 		package: 'Famix-Test4-Tests' with: [ spec requires: #( 'Famix-TestGenerators' ) ];
 		package: 'Famix-TestComposedSubmetamodel1-Entities' with: [ spec requires: #( 'BasicTraits' ) ];
 		package: 'Famix-TestComposedSubmetamodel2-Entities' with: [ spec requires: #( 'BasicTraits' ) ];
-		package: 'Famix-TestComposedMetamodel-Entities'
-		with: [ spec requires: #( 'Famix-Test1-Entities' 'Famix-TestComposedSubmetamodel1-Entities' 'Famix-TestComposedSubmetamodel2-Entities' ) ];
+		package: 'Famix-TestComposedMetamodel-Entities' with: [ spec requires: #( 'Famix-Test1-Entities' 'Famix-TestComposedSubmetamodel1-Entities' 'Famix-TestComposedSubmetamodel2-Entities' ) ];
 		package: 'Famix-TestComposedComposedMetamodel-Entities' with: [ spec requires: #( 'Famix-TestComposedMetamodel-Entities' ) ];
 		package: 'Famix-TestComposed3Metamodel-Entities' with: [ spec requires: #( 'Famix-TestComposedMetamodel-Entities' ) ];
 		package: 'Famix-TestComposedMetamodel' with: [ spec requires: #( 'Famix-TestComposedMetamodel-Entities' ) ];
@@ -186,14 +161,10 @@ BaselineOfFamix >> packages: spec [
 		package: 'FamixDocumentor-TestMetaModel'
 ]
 
-{ #category : 'accessing' }
-BaselineOfFamix >> projectClass [
-	^ MetacelloCypressBaselineProject
-]
-
 { #category : 'dependencies' }
 BaselineOfFamix >> referenceTestResources: spec [
-	spec baseline: 'ReferenceTestResources' with: [ spec repository: 'github://moosetechnology/ReferenceTestResources:v3.x.x/src' ]
+
+	spec baseline: 'ReferenceTestResources' with: [ spec repository: 'github://moosetechnology/ReferenceTestResources:v3.x.x' ]
 ]
 
 { #category : 'dependencies' }
@@ -214,5 +185,5 @@ BaselineOfFamix >> talents: spec [
 	spec baseline: 'Talents' with: [
 		spec
 			loads: 'core';
-			repository: 'github://pharo-contributions/pharo-talents' ]
+			repository: 'github://pharo-contributions/pharo-talents:v4.0.0' ]
 ]
