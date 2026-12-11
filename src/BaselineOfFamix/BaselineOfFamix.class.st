@@ -185,5 +185,5 @@ BaselineOfFamix >> talents: spec [
 	spec baseline: 'Talents' with: [
 		spec
 			loads: 'core';
-			repository: 'github://pharo-contributions/pharo-talents:v3.0.0' ]
+			repository: 'github://pharo-contributions/pharo-talents:v4.0.0' ]
 ]
