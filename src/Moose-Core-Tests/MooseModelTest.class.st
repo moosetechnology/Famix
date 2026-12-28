@@ -96,6 +96,34 @@ MooseModelTest >> testCacheInvalidationAfterRemove [
 ]
 
 { #category : 'tests' }
+MooseModelTest >> testCacheInvalidationAfterRemoveEntity [
+
+	| model class |
+	model := FamixTest1Model new.
+	class := FamixTest1Class new.
+	model add: class.
+	self assertCollection: (model allWithType: FamixTest1Class) hasSameElements: { class }.
+
+	self assert: (model removeEntity: class) identicalTo: class.
+	self assertEmpty: model.
+	self assertEmpty: (model allWithType: FamixTest1Class)
+]
+
+{ #category : 'tests' }
+MooseModelTest >> testCacheInvalidationAfterRemoveFromModel [
+
+	| model class |
+	model := FamixTest1Model new.
+	class := FamixTest1Class new.
+	model add: class.
+	self assertCollection: (model allWithType: FamixTest1Class) hasSameElements: { class }.
+
+	self assert: class removeFromModel identicalTo: class.
+	self assertEmpty: model.
+	self assertEmpty: (model allWithType: FamixTest1Class)
+]
+
+{ #category : 'tests' }
 MooseModelTest >> testDifferenceWithRealCollection [
 	"A MooseModel should only contains Moose entities."
 
@@ -179,12 +207,60 @@ MooseModelTest >> testRemoveEntity [
 ]
 
 { #category : 'tests' }
+MooseModelTest >> testRemoveEntityAnnouncement [
+
+	| entity announcedEntities |
+	entity := MooseEntity new.
+	announcedEntities := OrderedCollection new.
+	group announcer when: MooseEntityRemoved do: [ :a | announcedEntities add: a entity ] for: self.
+	group add: entity.
+
+	group removeEntity: entity.
+	self assert: announcedEntities asArray equals: { entity }
+]
+
+{ #category : 'tests' }
+MooseModelTest >> testRemoveEntityResetsMooseModel [
+
+	| entity |
+	entity := MooseEntity new.
+	group add: entity.
+
+	group removeEntity: entity.
+	self assert: entity mooseModel isNil
+]
+
+{ #category : 'tests' }
 MooseModelTest >> testRemoveFromModel [
 	| parentModel |
 	parentModel := self actualClass with: group.
 	self assert: group mooseModel identicalTo: parentModel.
 	self assert: group removeFromModel identicalTo: group.
 	self assertEmpty: parentModel
+]
+
+{ #category : 'tests' }
+MooseModelTest >> testRemoveFromModelAnnouncement [
+
+	| entity announcedEntities |
+	entity := MooseEntity new.
+	announcedEntities := OrderedCollection new.
+	group announcer when: MooseEntityRemoved do: [ :a | announcedEntities add: a entity ] for: self.
+	group add: entity.
+
+	entity removeFromModel.
+	self assert: announcedEntities asArray equals: { entity }
+]
+
+{ #category : 'tests' }
+MooseModelTest >> testRemoveFromModelResetsMooseModel [
+
+	| entity |
+	entity := MooseEntity new.
+	group add: entity.
+
+	entity removeFromModel.
+	self assert: entity mooseModel isNil
 ]
 
 { #category : 'tests' }
