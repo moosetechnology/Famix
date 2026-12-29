@@ -12,17 +12,18 @@ Class {
 }
 
 { #category : 'private' }
-FmxMBRemoteChangesBuilderVisitor >> giveBackMethodsOfSubBuilders [
-	"Older versions compiled the relations of a submetamodel as extensions of the package of my builder. I remove these extensions, so I add the methods that the submetamodel produces itself. The entities of the sub builders are remote here, so I need new definitions to get the right source code."
+FmxMBRemoteChangesBuilderVisitor >> giveBackRelationsOfSubBuilders [
+	"Older versions compiled the relations of a submetamodel as extensions of the package of my builder. I remove these extensions, so I add the accessors that the submetamodel produces itself. The entities of the sub builders are remote here, so I need new definitions to get the right source code.
+	The submetamodel may not be generated yet since its last change. An accessor that misses its slot is then left to the next generation of the submetamodel."
 
 	| removals |
 	removals := self changesOfType: FmxMethodRemovals.
 	removals ifEmpty: [ ^ self ].
 
 	builder subBuilders do: [ :subBuilder |
-			subBuilder generator class builderWithDefinitions changesToApply
-				select: [ :change | (change isKindOf: FmxMethodAddition) and: [ removals anySatisfy: [ :removal | removal removes: change ] ] ]
-				thenDo: [ :change | changesToApply add: change ] ]
+			(self class new relationAccessorsOf: subBuilder generator class builderWithDefinitions)
+				select: [ :addition | (removals anySatisfy: [ :removal | removal removes: addition ]) and: [ addition canBeCompiled ] ]
+				thenDo: [ :addition | changesToApply add: addition ] ]
 ]
 
 { #category : 'private' }
@@ -40,6 +41,16 @@ FmxMBRemoteChangesBuilderVisitor >> registerRemovals [
 					:obsoleteSelectors |
 					changesToApply add:
 						(FmxMethodRemovals className: class instanceSide name isClassSide: class isClassSide selectors: obsoleteSelectors) ] ]
+]
+
+{ #category : 'private' }
+FmxMBRemoteChangesBuilderVisitor >> relationAccessorsOf: aBuilder [
+	"Return the changes that add the accessors of the relations that aBuilder defines on its own entities."
+
+	aBuilder traits , aBuilder classes do: [ :behavior |
+			currentBehavioral := behavior.
+			behavior relations do: [ :relation | relation acceptVisitor: self ] ].
+	^ changesToApply
 ]
 
 { #category : 'private' }
@@ -68,7 +79,7 @@ FmxMBRemoteChangesBuilderVisitor >> visitBuilder: aBuilder [
 	builder := aBuilder.
 	self
 		registerRemovals;
-		giveBackMethodsOfSubBuilders
+		giveBackRelationsOfSubBuilders
 ]
 
 { #category : 'visiting' }

@@ -40,6 +40,17 @@ FmxMethodAddition >> apply [
 ]
 
 { #category : 'testing' }
+FmxMethodAddition >> canBeCompiled [
+	"Return false if the class in the system misses something that my source code needs, for example a slot."
+
+	self realClass compiler
+		source: sourceCode;
+		failBlock: [ ^ false ];
+		compile.
+	^ true
+]
+
+{ #category : 'testing' }
 FmxMethodAddition >> isRequired [
 
 	^ self realClass

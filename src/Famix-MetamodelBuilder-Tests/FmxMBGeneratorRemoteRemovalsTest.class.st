@@ -285,3 +285,38 @@ FmxMBGeneratorRemoteRemovalsTest >> testRemoveObsoleteExtension [
 
 	self deny: (self entityA includesSelector: #obsolete)
 ]
+
+{ #category : 'tests' }
+FmxMBGeneratorRemoteRemovalsTest >> testRemoveRelationThatTheSubmetamodelDidNotGenerateYet [
+	"A relation between two remote classes moved to the submetamodel, and the composed metamodel is generated first. The classes do not have the slots of the relation yet, so the accessors of the submetamodel cannot be compiled."
+
+	| definition expectedMethods |
+	definition := [ :generator |
+	              ((generator remoteClass: #EntityA) property: #local) - ((generator newClassNamed: #Local) property: #entity) ].
+	FamixRemoteRemovalsTestGeneratorB generate: definition.
+	expectedMethods := self generatedMethods.
+
+	{
+		(self entityA -> #ownEntitiesB).
+		((self classNamed: #FmxRemoteRemovalsAEntityB) -> #ownEntityA) } do: [ :association |
+			| class name |
+			class := association key.
+			name := association value.
+			class
+				removeSelector: name;
+				removeSelector: name asSymbol asMutator;
+				removeInstVarNamed: name;
+				compile: ('{1} <generated> ^ self attributeAt: #{1}' format: { name })
+				classified: '*' , FamixRemoteRemovalsTestGeneratorB packageName;
+				compile: ('{1}: anObject <generated> self attributeAt: #{1} put: anObject' format: { name })
+				classified: '*' , FamixRemoteRemovalsTestGeneratorB packageName ].
+
+	FamixRemoteRemovalsTestGeneratorB generate: definition.
+	self deny: (self entityA includesSelector: #ownEntitiesB).
+	self deny: (self entityA includesSelector: #ownEntitiesB:).
+	self assert: (self entityA includesSelector: #local).
+
+	FamixRemoteRemovalsTestGeneratorA generate.
+	FamixRemoteRemovalsTestGeneratorB generate: definition.
+	self assertCollection: self generatedMethods hasSameElements: expectedMethods
+]
