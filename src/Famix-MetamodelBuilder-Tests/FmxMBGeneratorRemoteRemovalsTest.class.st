@@ -176,6 +176,32 @@ FmxMBGeneratorRemoteRemovalsTest >> testEvolutionOfTestingMethodOfRemoteSupercla
 ]
 
 { #category : 'tests' }
+FmxMBGeneratorRemoteRemovalsTest >> testGiveBackRelationsTakenFromTheSubmetamodel [
+	"Older versions compiled the relations that the submetamodel defines between its own entities as extensions of the package of the composed metamodel. The images they generated still have these methods."
+
+	| definition expectedMethods packageName ownMethods |
+	definition := [ :generator |
+		              ((generator remoteClass: #EntityA) property: #local) - ((generator newClassNamed: #Local) property: #entity).
+		              (generator remoteTrait: #TraitA) property: #size type: #Number ].
+	FamixRemoteRemovalsTestGeneratorB generate: definition.
+	expectedMethods := self generatedMethods.
+
+	packageName := FamixRemoteRemovalsTestGeneratorB packageName.
+	ownMethods := FamixRemoteRemovalsTestGeneratorA packageName asPackage methods select: [ :method |
+		              method isFromTrait not and: [ method selector beginsWith: 'own' ] ].
+	self assert: ownMethods size equals: 8.
+	ownMethods do: [ :method |
+			method methodClass
+				compile: (method sourceCode copyReplaceAll: '<generated>' with: ('<generated> <package: #''{1}''>' format: { packageName }))
+				classified: '*' , packageName ].
+
+	FamixRemoteRemovalsTestGeneratorB generate: definition.
+
+	self assertCollection: self generatedMethods hasSameElements: expectedMethods.
+	self assertEmpty: (FamixRemoteRemovalsTestGeneratorB definition: definition) changesToApply
+]
+
+{ #category : 'tests' }
 FmxMBGeneratorRemoteRemovalsTest >> testKeepHandwrittenMethods [
 
 	self entityA

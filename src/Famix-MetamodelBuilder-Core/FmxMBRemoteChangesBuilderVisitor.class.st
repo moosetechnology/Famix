@@ -12,6 +12,20 @@ Class {
 }
 
 { #category : 'private' }
+FmxMBRemoteChangesBuilderVisitor >> giveBackMethodsOfSubBuilders [
+	"Older versions compiled the relations of a submetamodel as extensions of the package of my builder. I remove these extensions, so I add the methods that the submetamodel produces itself. The entities of the sub builders are remote here, so I need new definitions to get the right source code."
+
+	| removals |
+	removals := self changesOfType: FmxMethodRemovals.
+	removals ifEmpty: [ ^ self ].
+
+	builder subBuilders do: [ :subBuilder |
+			subBuilder generator class builderWithDefinitions changesToApply
+				select: [ :change | (change isKindOf: FmxMethodAddition) and: [ removals anySatisfy: [ :removal | removal removes: change ] ] ]
+				thenDo: [ :change | changesToApply add: change ] ]
+]
+
+{ #category : 'private' }
 FmxMBRemoteChangesBuilderVisitor >> registerRemovals [
 	"The generated extension methods of the package of my builder come from its generations. I remove those that it does not produce anymore, whatever the class they extend."
 
@@ -52,7 +66,9 @@ FmxMBRemoteChangesBuilderVisitor >> visitBuilder: aBuilder [
 
 	aBuilder subBuilders do: [ :subBuilder | super visitBuilder: subBuilder ].
 	builder := aBuilder.
-	self registerRemovals
+	self
+		registerRemovals;
+		giveBackMethodsOfSubBuilders
 ]
 
 { #category : 'visiting' }

@@ -41,7 +41,8 @@ FamixRemoteRemovalsTestGeneratorA >> defineClasses [
 FamixRemoteRemovalsTestGeneratorA >> defineRelations [
 
 	super defineRelations.
-	((builder classNamed: #EntityA) property: #ownEntitiesB) -* ((builder classNamed: #EntityB) property: #ownEntityA)
+	((builder classNamed: #EntityA) property: #ownEntitiesB) -* ((builder classNamed: #EntityB) property: #ownEntityA).
+	((builder traitNamed: #TraitA) property: #ownTraitsB) *-* ((builder traitNamed: #TraitB) property: #ownTraitsA)
 ]
 
 { #category : 'definition' }
