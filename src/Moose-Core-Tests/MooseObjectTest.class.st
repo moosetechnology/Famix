@@ -79,6 +79,49 @@ MooseObjectTest >> testAttributeAtPut [
 ]
 
 { #category : 'tests' }
+MooseObjectTest >> testCacheAtIfAbsentPut [
+
+	| mooseObject |
+	mooseObject := self actualClass new.
+	self assert: (mooseObject cacheAt: #answer ifAbsentPut: [ 42 ]) equals: 42.
+	self assert: (mooseObject cacheAt: #answer ifAbsentPut: [ self fail ]) equals: 42.
+	self assert: (mooseObject cacheAt: #answer ifPresent: [ :value | value + 1 ]) equals: 43.
+	self assert: (mooseObject cacheAt: #answer ifAbsent: [ self fail ] ifPresent: [ :value | value + 1 ]) equals: 43.
+	self assert: (mooseObject includesKey: #answer)
+]
+
+{ #category : 'tests' }
+MooseObjectTest >> testCacheIsOnlyCreatedAtFirstWrite [
+
+	| mooseObject |
+	mooseObject := self actualClass new.
+	self assert: (mooseObject instVarNamed: #cache) isNil.
+
+	mooseObject cacheAt: #answer ifAbsent: [ 42 ].
+	mooseObject cacheAt: #answer ifPresent: [ :value | value ].
+	mooseObject includesKey: #answer.
+	mooseObject allCachedValues.
+	mooseObject removeCache: #answer.
+	self assert: (mooseObject instVarNamed: #cache) isNil.
+
+	mooseObject cacheAt: #answer put: 42.
+	self assert: (mooseObject instVarNamed: #cache) isNotNil
+]
+
+{ #category : 'tests' }
+MooseObjectTest >> testFlush [
+
+	| mooseObject |
+	mooseObject := self actualClass new.
+	mooseObject cacheAt: #answer put: 42.
+	mooseObject flush.
+	self deny: (mooseObject includesKey: #answer).
+	self assertEmpty: mooseObject allCachedValues.
+	mooseObject cacheAt: #answer put: 43.
+	self assert: (mooseObject cacheAt: #answer) equals: 43
+]
+
+{ #category : 'tests' }
 MooseObjectTest >> testGroupFor [
 	| entity1 entity2 model classGroup methodGroup |
 	entity1 := FamixTest1Class new.
@@ -113,6 +156,31 @@ MooseObjectTest >> testPrintOnWithError [
 	entity stub mooseName willRaise: Error new.
 	printString := String streamContents: [ :stream | entity printOn: stream ].
 	self assert: (printString endsWith: 'Error printing the object''')
+]
+
+{ #category : 'tests' }
+MooseObjectTest >> testReadEmptyCache [
+
+	| mooseObject |
+	mooseObject := self actualClass new.
+	self assert: (mooseObject cacheAt: #answer ifAbsent: [ 42 ]) equals: 42.
+	self assert: (mooseObject cacheAt: #answer ifPresent: [ :value | self fail ]) isNil.
+	self assert: (mooseObject cacheAt: #answer ifAbsent: [ 42 ] ifPresent: [ :value | self fail ]) equals: 42.
+	self deny: (mooseObject includesKey: #answer).
+	self assertEmpty: mooseObject allCachedValues.
+	self should: [ mooseObject cacheAt: #answer ] raise: NotFound
+]
+
+{ #category : 'tests' }
+MooseObjectTest >> testRemoveCache [
+
+	| mooseObject |
+	mooseObject := self actualClass new.
+	mooseObject cacheAt: #answer put: 42.
+	mooseObject cacheAt: #question put: nil.
+	mooseObject removeCache: #answer.
+	self deny: (mooseObject includesKey: #answer).
+	self assert: (mooseObject includesKey: #question)
 ]
 
 { #category : 'tests' }
