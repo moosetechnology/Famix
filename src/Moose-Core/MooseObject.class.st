@@ -35,7 +35,7 @@ Internal Representation and Key Implementation Points.
 --------------------
 
     Instance Variables
-	cache:						<aDictionary>	A dictionary useful to cache some values long to compute.
+	cache:						<aDictionary>	A dictionary useful to cache some values long to compute. It is nil until the first value is cached, because most entities never cache anything.
 	entityAttributes:		<anArray>			A collection used as an extension mecanism of the MooseObject. It allows to store more info for an entity.
 	mooseID:					<anInteger>		The unique ID of the object in Moose.
 	mooseName:				<aString>			Name of teh entity in Moose. Should be unique in the MooseModel in the case of FamixTNamedEntity.
@@ -183,7 +183,8 @@ MooseObject class >> usedStatefulTraits [
 
 { #category : 'accessing' }
 MooseObject >> allCachedValues [
-	^ cache values
+
+	^ cache ifNil: [ #(  ) ] ifNotNil: [ cache values ]
 ]
 
 { #category : 'accessing' }
@@ -256,32 +257,40 @@ MooseObject >> cacheAt: name [
 
 { #category : 'accessing' }
 MooseObject >> cacheAt: name ifAbsent: aBlock [
+
+	cache ifNil: [ ^ aBlock value ].
 	^ cache at: name ifAbsent: [ aBlock value ]
 ]
 
 { #category : 'accessing' }
 MooseObject >> cacheAt: name ifAbsent: absentBlock ifPresent: presentBlock [
+
+	cache ifNil: [ ^ absentBlock value ].
 	^ cache at: name ifPresent: presentBlock ifAbsent: absentBlock
 ]
 
 { #category : 'accessing' }
 MooseObject >> cacheAt: name ifAbsentPut: aBlock [
-	^ cache at: name ifAbsentPut: aBlock
+
+	^ self entityCache at: name ifAbsentPut: aBlock
 ]
 
 { #category : 'accessing' }
 MooseObject >> cacheAt: name ifPresent: aBlock [
-	^ cache at: name ifPresent: [ :value | aBlock cull: value ]
+
+	^ cache ifNotNil: [ cache at: name ifPresent: [ :value | aBlock cull: value ] ]
 ]
 
 { #category : 'accessing' }
 MooseObject >> cacheAt: name ifPresent: presentBlock ifAbsentPut: aBlock [
-	^ cache at: name ifPresent: presentBlock ifAbsentPut: aBlock
+
+	^ self entityCache at: name ifPresent: presentBlock ifAbsentPut: aBlock
 ]
 
 { #category : 'accessing' }
 MooseObject >> cacheAt: name put: value [
-	^ cache at: name put: value
+
+	^ self entityCache at: name put: value
 ]
 
 { #category : 'accessing' }
@@ -319,12 +328,15 @@ MooseObject >> entityAttributes [
 
 { #category : 'accessing' }
 MooseObject >> entityCache [
-	^ cache
+	"Return the dictionary of the cached values and create it if needed. Most entities never cache anything, so I should only be used to write in the cache, or an empty dictionary stays in memory for each entity read."
+
+	^ cache ifNil: [ cache := SmallDictionary new ]
 ]
 
 { #category : 'initialization' }
 MooseObject >> flush [
-	cache initialize
+
+	cache := nil
 ]
 
 { #category : 'groups' }
@@ -345,7 +357,8 @@ MooseObject >> hasMooseModel [
 
 { #category : 'testing' }
 MooseObject >> includesKey: selector [
-	^ cache includesKey: selector
+
+	^ cache isNotNil and: [ cache includesKey: selector ]
 ]
 
 { #category : 'initialization' }
@@ -522,7 +535,8 @@ MooseObject >> removeAttribute: aSymbol [
 
 { #category : 'accessing' }
 MooseObject >> removeCache: name [
-	cache removeKey: name ifAbsent: [  ]
+
+	cache ifNotNil: [ cache removeKey: name ifAbsent: [ ] ]
 ]
 
 { #category : 'accessing' }
@@ -545,8 +559,9 @@ MooseObject >> resetMooseName [
 
 { #category : 'initialization' }
 MooseObject >> resetPrivateState [
-	entityAttributes := #().
-	cache := SmallDictionary new
+
+	entityAttributes := #(  ).
+	cache := nil
 ]
 
 { #category : 'private' }

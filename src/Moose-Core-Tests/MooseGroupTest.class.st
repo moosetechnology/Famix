@@ -32,6 +32,21 @@ MooseGroupTest >> testAsMooseGroupWithClasses [
 ]
 
 { #category : 'tests' }
+MooseGroupTest >> testCopyDoesNotShareEntitiesByType [
+
+	| aGroup copy entity |
+	entity := FamixTest1Class new.
+	aGroup := MooseGroup with: entity.
+
+	copy := aGroup copy.
+	copy add: FamixTest1Class new.
+	self assert: (aGroup allWithType: FamixTest1Class) asArray equals: { entity }.
+
+	aGroup remove: entity.
+	self assert: (copy allWithType: FamixTest1Class) size equals: 2
+]
+
+{ #category : 'tests' }
 MooseGroupTest >> testDefaultStorageIterator [
 	self assert: group entityStorage iterator class equals: IteratorWithCollectionAPI
 ]
