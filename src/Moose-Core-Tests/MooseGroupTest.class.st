@@ -194,6 +194,21 @@ MooseGroupTest >> testObjectAsMooseGroup [
 ]
 
 { #category : 'tests' }
+MooseGroupTest >> testRemoveEntityLeavesEntityInItsModel [
+
+	| model entity |
+	model := FamixTest1Model new.
+	entity := FamixTest1Class new.
+	model add: entity.
+	group add: entity.
+
+	group removeEntity: entity.
+	self assertEmpty: group.
+	self assert: entity mooseModel identicalTo: model.
+	self assertCollection: (model allWithType: FamixTest1Class) hasSameElements: { entity }
+]
+
+{ #category : 'tests' }
 MooseGroupTest >> testSort [
 
 	| newGroup |

@@ -800,6 +800,12 @@ MooseModel >> removeAll: collection [
 ]
 
 { #category : 'entity collection' }
+MooseModel >> removeEntity: anEntity [
+
+	^ self remove: anEntity
+]
+
+{ #category : 'entity collection' }
 MooseModel >> removeModelNamed: aStringOrSymbol [
 
 	| el |
