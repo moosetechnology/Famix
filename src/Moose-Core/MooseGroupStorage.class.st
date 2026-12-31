@@ -122,10 +122,11 @@ MooseGroupStorage >> iterator [
 ]
 
 { #category : 'copying' }
-MooseGroupStorage >> postCopy [  
+MooseGroupStorage >> postCopy [
+
 	super postCopy.
 	elements := elements copy.
-	byType := byType copy
+	byType := byType collect: [ :entities | entities copy ]
 ]
 
 { #category : 'adding' }
