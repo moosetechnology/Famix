@@ -385,6 +385,17 @@ MooseModel >> cacheMooseGroups [
 		length: selectors size
 ]
 
+{ #category : 'actions' }
+MooseModel >> compact [
+	"Free the space that my entities and their relations reserved to grow. It is useful once I am imported, because few entities are added after that. The loop on the entities is the inner one, because a block created for each entity is slow to garbage collect on models of several gigabytes."
+
+	self entityStorage compact.
+	self entityStorage allEntityTypes do: [ :type |
+		| entities |
+		entities := self entityStorage selectAllWithType: type.
+		type allSlots do: [ :slot | (slot isFMRelationSlot and: [ slot isToMany ]) ifTrue: [ entities do: [ :entity | slot compactValueOf: entity ] ] ] ]
+]
+
 { #category : 'dead code' }
 MooseModel >> computeAllBehaviouralsWithDeadCode [
 	^ self allModelBehaviourals select: #isDead
@@ -653,8 +664,8 @@ MooseModel >> install [
 { #category : 'actions' }
 MooseModel >> installWithCache: aBoolean [
 
-	aBoolean
-		ifTrue: [	self cacheMooseGroups ].
+	self compact.
+	aBoolean ifTrue: [ self cacheMooseGroups ].
 	^ MooseModel root add: self
 ]
 

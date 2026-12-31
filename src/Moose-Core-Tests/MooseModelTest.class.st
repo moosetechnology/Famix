@@ -96,6 +96,25 @@ MooseModelTest >> testCacheInvalidationAfterRemove [
 ]
 
 { #category : 'tests' }
+MooseModelTest >> testCompact [
+
+	| model class methods |
+	model := FamixTest1Model new.
+	class := FamixTest1Class new.
+	methods := (1 to: 5) collect: [ :index | FamixTest1Method new ].
+	class methods addAll: methods.
+	model
+		add: class;
+		addAll: methods.
+	self assert: class methods capacity > 5.
+
+	model compact.
+	self assert: model entities asArray equals: { class } , methods.
+	self assert: class methods asArray equals: methods asArray.
+	self assert: class methods capacity equals: 5
+]
+
+{ #category : 'tests' }
 MooseModelTest >> testDifferenceWithRealCollection [
 	"A MooseModel should only contains Moose entities."
 
@@ -110,6 +129,21 @@ MooseModelTest >> testExportMetamodelToMSEStream [
 
 	self denyEmpty:
 		(String streamContents: [ :s | group exportMetamodelToMSEStream: s ])
+]
+
+{ #category : 'tests' }
+MooseModelTest >> testInstallCompactsModel [
+
+	| model class |
+	model := FamixTest1Model new.
+	class := FamixTest1Class new.
+	class methods addAll: ((1 to: 5) collect: [ :index | FamixTest1Method new ]).
+	model
+		add: class;
+		addAll: class methods.
+	[
+		model installWithCache: false.
+		self assert: class methods capacity equals: 5 ] ensure: [ MooseModel root remove: model ]
 ]
 
 { #category : 'tests' }
