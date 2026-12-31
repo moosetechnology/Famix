@@ -106,12 +106,6 @@ FmxMBRelation >> isRelation [
 	^ true
 ]
 
-{ #category : 'testing' }
-FmxMBRelation >> isRemote [
-
-	^ self relatedClass isRemote
-]
-
 { #category : 'properties' }
 FmxMBRelation >> isSource [
 

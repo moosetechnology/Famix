@@ -245,12 +245,8 @@ FamixMetamodelGenerator >> builder: anObject [
 { #category : 'testing' }
 FamixMetamodelGenerator >> changesToApply [
 
-	| allChanges |
-	allChanges := OrderedCollection new.
 	self define.
-	allChanges addAll: self builder changesToApply.
-	self subBuilders do: [ :remote | allChanges addAll: remote remoteChangesToApply ].
-	^ allChanges
+	^ self builder changesToApply , self builder remoteChangesToApply
 ]
 
 { #category : 'accessing' }
@@ -316,7 +312,7 @@ FamixMetamodelGenerator >> generate [
 		disableDuring: [ self define.
 			self cleaningStrategy
 				withCleaningDo: [ self builder generate.
-					self subBuilders do: #generateRemotes ]
+					self builder generateRemotes ]
 				with: self ].
 	self class withMooseModelDo: #resetMetamodel
 ]

@@ -50,6 +50,13 @@ FmxMethodRemovals >> apply [
 	self selectors do: [ :selector | class removeSelector: selector ]
 ]
 
+{ #category : 'testing' }
+FmxMethodRemovals >> removes: aMethodAddition [
+	"Return true if I remove the method that the addition in parameter compiles."
+
+	^ className = aMethodAddition className and: [ isClassSide = aMethodAddition isClassSide and: [ selectors includes: aMethodAddition selector ] ]
+]
+
 { #category : 'accessing' }
 FmxMethodRemovals >> selectors [
 	^ selectors

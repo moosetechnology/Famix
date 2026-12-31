@@ -357,6 +357,7 @@ FmxMBBehavior >> property: propertyName [
 	aSide := FmxMBRelation new
 		         relatedClass: self;
 		         name: propertyName;
+		         isRemote: self isRemote;
 		         yourself.
 
 	self addRelation: aSide.

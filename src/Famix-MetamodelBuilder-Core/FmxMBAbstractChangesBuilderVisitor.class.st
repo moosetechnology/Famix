@@ -164,9 +164,8 @@ FmxMBAbstractChangesBuilderVisitor >> createTraitNamed: traitName traitDefinitio
 
 	traitDefinitions ifNotEmpty: [ change traits: (self traitStringFrom: traitDefinitions precedingTrait: precedingTrait existingClass: realClass) ].
 
-	properties ifNotEmpty: [
-			self validateProperties: properties.
-			change slots: (self buildSlotsDefinitionsFor: properties existingClass: realClass) ].
+	self validateProperties: properties.
+	change slots: (self buildSlotsDefinitionsFor: properties existingClass: realClass).
 	changesToApply add: change.
 
 	self ensurePackageNamed: packageName.
