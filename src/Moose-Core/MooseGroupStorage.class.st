@@ -91,6 +91,27 @@ MooseGroupStorage >> collect: aBlock [
 	^newCollection
 ]
 
+{ #category : 'private' }
+MooseGroupStorage >> compact [
+	"Free most of the space that my collections reserved to grow."
+
+	self compactElements.
+	byType do: [ :entities | entities compact ]
+]
+
+{ #category : 'private' }
+MooseGroupStorage >> compactElements [
+	"I keep 5% of free space at both ends of the elements, because tags are added first and the other entities last. Without it, the first addition at each end would double the size of the array."
+
+	| margin |
+	self species = OrderedCollection ifFalse: [ ^ elements compact ].
+	margin := elements size // 20.
+	elements := (OrderedCollection new: elements size + (2 * margin))
+		            resetTo: margin + 1;
+		            addAll: elements;
+		            yourself
+]
+
 { #category : 'enumerating' }
 MooseGroupStorage >> do: aBlock [ 
 	 
